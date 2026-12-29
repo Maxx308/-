@@ -56,14 +56,14 @@ function drawArtPortrait(c,type){
 }
 function artPanel(c,atlas,index,width,height=610){if(!artReady[atlas])return false;let im=art[atlas],row=im.height/4;let sy=Math.round(index*row)+(index?2:0),ey=Math.round((index+1)*row)-(index<3?2:0);c.drawImage(im,0,sy,im.width,ey-sy,0,0,width,height);return true;}
 function doorwayIndicator(c,x,y,t,text,open){if(open){glow(c,x,y+100,104,'#ffeeb450');arrowSign(c,x,y,t,text)}else{rr(c,x-64,y-12,128,26,10,'#322747d9','#d9bdc7',1.5);c.textAlign='center';c.font='bold 12px system-ui';c.fillStyle='#ffedd0';c.fillText(text,x,y+5,118)}}
-function drawArtCorridor(c,t){if(!artPanel(c,'world',3,widths.corridor))return false;
- for(let d of roomDoors){let info=roomInfo[d.key],x=d.x,open=d.key===ability;rr(c,x-94,201,188,29,10,'#382943e8','#e1c4d2',1.5);c.textAlign='center';c.font='bold 13px system-ui';c.fillStyle='#fff0ce';c.fillText(info.name,x,220,174);
+function drawArtCorridor(c,t){if(!artPanel(c,'world',3,1700))return false;
+ drawCorridorExtension(c,t);for(let d of roomDoors.slice(0,4)){let info=roomInfo[d.key],x=d.x,open=d.key===ability;rr(c,x-94,201,188,29,10,'#382943e8','#e1c4d2',1.5);c.textAlign='center';c.font='bold 13px system-ui';c.fillStyle='#fff0ce';c.fillText(info.name,x,220,174);
  if(open){glow(c,x,370,75,'#ffec9b36');arrowSign(c,x,173,t,'ТВОЯ');star(c,x,413,12,'#fff5b9')}
  else{rr(c,x-11,396,22,18,4,'#35253ee0','#e3c28a',1.5);path(c,null,'#f3d9af',p=>{p.moveTo(x-6,396);p.lineTo(x-6,390);p.arc(x,390,6,Math.PI,0);p.lineTo(x+6,396)},2.3);ellipse(c,x,403,1.9,3,'#e7c78e')}
  }return true
 }
-function drawArtBedroom(c,t){let idx={'Вампир':0,'Перевёртыш':1,'Волшебница':2,'Фей':3}[ability];if(!artPanel(c,'rooms',idx,widths.bedroom))return false;
- let info=roomInfo[ability],p=info.colors;let pos=1050;glow(c,pos,370,95,'#ffe0a324');if(phase!=='roomRested')arrowSign(c,pos,245,t,'ТВОЯ КРОВАТЬ');else for(let j=0;j<7;j++)star(c,pos+Math.sin(j*3+t)*65,255+j*18,3+j%2,'#fff2c4');
+function drawArtBedroom(c,t){let idx={'Вампир':0,'Перевёртыш':1,'Волшебница':2,'Фей':3}[ability];if(idx===undefined||!artPanel(c,'rooms',idx,widths.bedroom))return false;
+ let info=roomInfo[ability],p=info.colors;let pos=1050;glow(c,pos,370,95,'#ffe0a324');if(schoolDay===1&&phase!=='roomRested')arrowSign(c,pos,245,t,'ТВОЯ КРОВАТЬ');else if(phase==='roomRested')for(let j=0;j<7;j++)star(c,pos+Math.sin(j*3+t)*65,255+j*18,3+j%2,'#fff2c4');
  return true
 }
 function artLoaded(asset){artReady[asset]=true;renderSetup();if(lastPortrait!==null){refreshDialoguePortrait(lastPortrait)}if(chessActive){drawArtPortrait($('#chessPlayer').getContext('2d'),selChar);drawArtPortrait($('#chessKira').getContext('2d'),3)}}
@@ -201,6 +201,7 @@ function icon(c,key,w=c.canvas.width,h=c.canvas.height){c.clearRect(0,0,w,h);c.s
  else if(key==='wand'){c.rotate(.55);rr(c,-4,-13,8,49,4,'#8156b2',ink);star(c,0,-21,23,'#f8cb63',.48,5);star(c,0,-24,14,'#fff0bb',.5,5);star(c,-26,5,6,'#bd90ee');star(c,25,-13,8,'#f6b6d3')}
  else if(key==='vampire'){path(c,'#674575',ink,p=>{p.moveTo(0,-6);p.quadraticCurveTo(-15,-32,-37,-26);p.quadraticCurveTo(-25,-10,-35,7);p.quadraticCurveTo(-15,-1,-10,21);p.quadraticCurveTo(0,30,10,21);p.quadraticCurveTo(15,-1,35,7);p.quadraticCurveTo(25,-10,37,-26);p.quadraticCurveTo(15,-32,0,-6);p.closePath()},2.7);ellipse(c,0,0,13,17,'#9672b2',ink);ellipse(c,-5,-2,3,4,'#ffdc8d');ellipse(c,5,-2,3,4,'#ffdc8d');path(c,'#fff',null,p=>{p.moveTo(-7,7);p.lineTo(-2,7);p.lineTo(-5,14);p.closePath();p.moveTo(2,7);p.lineTo(7,7);p.lineTo(5,14);p.closePath()})}
  else if(key==='paw'){ellipse(c,0,14,20,16,'#9c7bc8',ink);for(let i=0;i<4;i++){let x=-24+i*16;ellipse(c,x,-12-(i===1||i===2?9:0),7,10,'#c9acef',ink)}star(c,29,24,8,'#efc477')}
+ else if(key==='mermaid'){path(c,grad(c,-25,-30,29,30,[[0,'#bdeeff'],[1,'#7096d5']]),ink,p=>{p.moveTo(-14,-31);p.quadraticCurveTo(32,-14,10,14);p.quadraticCurveTo(0,25,-24,18);p.quadraticCurveTo(-40,41,-37,8);p.quadraticCurveTo(-16,1,-17,-8);p.quadraticCurveTo(-8,-18,-14,-31);p.closePath()},2.5);for(let i=0;i<5;i++){ellipse(c,8-i*5,-15+i*7,4,2,'#d9fbff')}star(c,24,-19,8,'#fff0c8',.45,5);ellipse(c,-25,-20,4,4,'#b1e6f4',ink)}
  else if(key==='rabbit'){ellipse(c,-12,-23,8,24,'#fcf6ff',ink);ellipse(c,12,-23,8,24,'#fcf6ff',ink);ellipse(c,-12,-25,3,16,'#e9b5d7');ellipse(c,12,-25,3,16,'#e9b5d7');ellipse(c,0,10,27,23,'#fdf5ff',ink);ellipse(c,-12,6,4,5,ink);ellipse(c,12,6,4,5,ink);ellipse(c,0,15,4,3,'#d69abd');path(c,null,ink,p=>{p.moveTo(-6,20);p.quadraticCurveTo(0,24,6,20)},2)}
  else if(key==='wolf'||key==='dragon'){const dr=key==='dragon', base=dr?'#8ac7b4':'#aeabc5';path(c,base,ink,p=>{p.moveTo(-26,-8);p.lineTo(-27,-36);p.lineTo(-8,-20);p.quadraticCurveTo(0,-23,8,-20);p.lineTo(27,-36);p.lineTo(26,-8);p.quadraticCurveTo(38,23,0,33);p.quadraticCurveTo(-38,23,-26,-8);p.closePath()},2.5);ellipse(c,0,17,17,11,dr?'#c5efd1':'#f6f1f8');ellipse(c,-11,0,5,7,'#55476d');ellipse(c,11,0,5,7,'#55476d');ellipse(c,0,14,5,3,'#55476d');if(dr){star(c,0,-23,8,'#ffcb78');path(c,'#b4d8c9',ink,p=>{p.moveTo(-30,4);p.lineTo(-43,-3);p.lineTo(-38,20);p.lineTo(-29,17);p.closePath();p.moveTo(30,4);p.lineTo(43,-3);p.lineTo(38,20);p.lineTo(29,17);p.closePath()},2)}}
  c.restore()}

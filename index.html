@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#292443">
+<title>Магия в секрете от людей</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="setup" class="wrap">
+<header class="top"><div class="brand"><div class="crest">✦</div> ТАЙНАЯ ШКОЛА МАГИИ</div><button class="audio" data-audio aria-pressed="true">♫ Звук вкл.</button></header>
+<div class="setup-title"><div class="kicker">Твоя история начинается</div><h1>Магия в секрете<br>от людей</h1><p>Создай своего героя и отправляйся на первый урок волшебства.</p></div>
+<div class="sheet">
+<div>
+<label for="name" class="field-title"><span>✦</span>Как тебя зовут?</label><input id="name" class="namebox" maxlength="24" autocomplete="off" placeholder="Напиши своё имя">
+<section class="section"><h2 class="field-title"><span>✦</span>Выбери персонажа</h2>
+<div class="characters" id="characters">
+<button class="character sel" data-character="0" aria-pressed="true"><canvas id="char0" width="220" height="280"></canvas><strong>Ученик</strong><small>Рыжие волосы</small></button>
+<button class="character" data-character="1" aria-pressed="false"><canvas id="char1" width="220" height="280"></canvas><strong>Ученица</strong><small>Белый хвостик</small></button>
+<button class="character" data-character="2" aria-pressed="false"><canvas id="char2" width="220" height="280"></canvas><strong>Ученица</strong><small>Синие пряди</small></button>
+</div></section>
+<section class="section height-section"><div class="height-head"><label for="heightRange" class="field-title"><span>✦</span>Рост персонажа</label><output id="heightValue" for="heightRange">155 см</output></div><input id="heightRange" type="range" min="135" max="175" value="155" step="1" aria-label="Рост персонажа"><div class="height-scale"><span>135 см</span><span>175 см</span></div></section>
+</div>
+<div>
+<h2 class="field-title"><span>✦</span>Твоя тайная магия</h2>
+<div class="abilities" id="abilities">
+<button class="ability sel" data-ability="Фей" aria-pressed="true"><canvas data-icon="fairy" width="90" height="90"></canvas><strong>Фей</strong><small>Крылья и звёздная пыль</small></button>
+<button class="ability" data-ability="Вампир" aria-pressed="false"><canvas data-icon="vampire" width="90" height="90"></canvas><strong>Вампир</strong><small>Сила лунной ночи</small></button>
+<button class="ability" data-ability="Перевёртыш" aria-pressed="false"><canvas data-icon="paw" width="90" height="90"></canvas><strong>Перевёртыш</strong><small>Секретное превращение</small></button>
+<button class="ability" data-ability="Волшебница" aria-pressed="false"><canvas data-icon="wand" width="90" height="90"></canvas><strong>Волшебница</strong><small>Заклинания и чары</small></button>
+</div>
+<section class="section" id="shapeSection" hidden><h2 class="field-title"><span>✦</span>Твой второй облик</h2><div class="shapes">
+<button class="shape sel" data-shape="Волк" aria-pressed="true"><canvas data-icon="wolf" width="80" height="70"></canvas><strong>Волк</strong></button>
+<button class="shape" data-shape="Дракон" aria-pressed="false"><canvas data-icon="dragon" width="80" height="70"></canvas><strong>Дракон</strong></button>
+<button class="shape" data-shape="Кролик" aria-pressed="false"><canvas data-icon="rabbit" width="80" height="70"></canvas><strong>Кролик</strong></button>
+</div></section>
+<div class="section"><button class="begin" id="begin">Начать игру ✨</button><p class="status" id="status">На старте тебе выдадут <strong>300 галеонов</strong>.</p></div>
+</div></div>
+</main>
+<main id="game" hidden>
+<header class="game-header"><div class="place"><span class="step" id="step">1 / 5</span><strong id="placeName">У входа в школу</strong></div><div class="top-actions"><div class="wallet" aria-live="polite" title="Твои галеоны"><span class="coin" aria-hidden="true">✦</span><strong id="walletValue">300</strong><small>галеонов</small></div><button class="audio" data-audio aria-pressed="true">♫ Звук вкл.</button><button class="small" id="restart" title="Создать нового персонажа">↺ Заново</button></div></header>
+<div class="stage" id="stage"><canvas id="world" role="img" aria-label="Волшебная школа, игровая сцена"></canvas><div class="mission" id="mission"></div><div class="profile" id="profile" hidden></div><div class="scene-banner" id="banner"></div><div class="toast" id="toast" hidden></div>
+<div class="choice-cover" id="choiceCover" hidden><div class="choice-box" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="kicker">Волшебная шляпа</div><h2 id="choiceTitle">Кем ты станешь?</h2><div class="timer" id="timer">15 сек</div><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div><div class="hat-options"><button data-result="Волшебница"><canvas data-icon="wand" width="90" height="90"></canvas>Волшебница</button><button data-result="Фея"><canvas data-icon="fairy" width="90" height="90"></canvas>Фея</button></div><p class="choice-note">Если время истечёт, шляпа выберет сама.</p></div></div></div>
+<div class="bottom"><section class="dialog" aria-live="polite"><canvas id="portrait" class="portrait" width="130" height="130"></canvas><div class="dialog-copy"><div id="speaker" class="speaker"></div><div id="line" class="line"></div></div><div class="dialog-actions"><button id="next" class="next" hidden>Дальше →</button><button id="alt" class="secondary" hidden>Отказаться</button></div></section>
+<nav class="controls" aria-label="Управление персонажем"><div id="joystick" class="joy" role="application" aria-label="Джойстик: двигай влево, вправо или вверх"><div id="joyKnob" class="joy-knob"></div></div><button class="control jump" data-key="jump" aria-label="Прыжок">↑<small>ПРЫЖОК</small></button></nav></div>
+<p class="keyboard">Стрелки или A / D — ходить · W / ↑ / пробел — прыгать · S / ↓ — пригнуться</p>
+</main>
+<div class="chess-cover" id="chessCover" hidden><div class="chess-box" role="dialog" aria-modal="true" aria-labelledby="chessTitle"><header class="chess-header"><div><h2 id="chessTitle">Шахматы с Кирой</h2><small>♕ Победа: +100 галеонов</small></div><button class="chess-close" id="chessQuit">Закончить игру</button></header><div class="chess-content"><div id="chessBoard" class="chess-board" role="group" aria-label="Шахматная доска"></div><aside class="chess-side"><div class="chess-person"><canvas id="chessPlayer" width="100" height="100"></canvas><div><strong id="chessName">Ты</strong><small>Белые · ты</small></div></div><div class="chess-person"><canvas id="chessKira" width="100" height="100"></canvas><div><strong>Кира</strong><small>Чёрные · лёгкий уровень</small></div></div><div id="chessStatus" class="chess-status" aria-live="polite">Твой ход!</div><div class="chess-wallet"><span class="coin" aria-hidden="true">✦</span> <strong id="chessWalletValue">300</strong> галеонов</div><div class="promote" id="promote" hidden aria-label="Превращение пешки"></div><p class="chess-help">Нажми на свою фигуру. Подсветка покажет, куда можно походить.</p><button id="chessFinish" class="next chess-finish" hidden>Продолжить историю →</button></aside></div></div></div>
+<script src="core.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="chess.js"></script>
+<script src="main.js"></script>
+</body></html>

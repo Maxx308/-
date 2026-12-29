@@ -16,16 +16,21 @@ function drawNewSprite(c,key,rect,x,y,h,dir=1,t=0,walk=0,hover=0){
 function drawWardrobePreview(c,key){
  c.clearRect(0,0,c.canvas.width,c.canvas.height);
  const w=c.canvas.width,h=c.canvas.height;c.fillStyle=grad(c,0,0,0,h,[[0,'#614682'],[1,'#291e46']]);c.fillRect(0,0,w,h);glow(c,w*.5,h*.4,w*.7,'#e5b4f35c');for(let i=0;i<8;i++)star(c,15+(i*41)%(w-30),15+(i*29)%(h-30),3,'#f9dfa2');
+ if(WINTER_DRESSES.includes(key)&&drawWinterDressed(c,key,w/2,h-7,h-18,1,0,0,{noShadow:true}))return;
  if(key==='uniform'||!drawNewSprite(c,'outfits',outfitRects[selChar][key==='dress'?0:1],w/2,h-7,h-18,1,0))character(c,w/2,h-8,selChar,1.08,{noShadow:true});
 }
 function schoolPlayerHeight(){
- if(schoolDay===2&&magicForm&&ability==='Перевёртыш')return ({Волк:122,Дракон:144,Кролик:105})[shape]*heightScale()+25;
- if(schoolDay===2&&magicForm&&ability==='Русалка')return 255*heightScale();
- return 238*heightScale()
+ if(schoolDay>=2&&magicForm&&ability==='Перевёртыш')return ({Волк:122,Дракон:144,Кролик:105})[shape]*heightScale()+25;
+ if(schoolDay>=2&&magicForm&&ability==='Русалка')return 255*heightScale();
+ return ponyActive()?310*heightScale():238*heightScale()
 }
 function drawSchoolPlayer(c,t,opts){
  const s=1.06*heightScale(),h=199*s,pool=scene==='pool';
- if(schoolDay===2){
+ if(drawPonyRider(c,t,opts))return;
+ let y=P.y;
+ if(playUntil>t&&scene==='playground'){const progress=1-(playUntil-t)/4;y-=playKind==='swing'?Math.abs(Math.sin(progress*TAU*2))*46:Math.max(0,95*(1-progress));}
+ const opt={...opts,gaitKey:'player',airborne:P.y<floor-2};
+ if(schoolDay>=2){
   if(magicForm&&ability==='Перевёртыш'){
    if(drawNewSprite(c,'animals',animalRects[shape],P.x,P.y,({Волк:122,Дракон:144,Кролик:105})[shape]*heightScale(),P.dir,t,P.walk,shape==='Дракон'?Math.sin(t*3)*6:0))return;
   }
@@ -33,9 +38,14 @@ function drawSchoolPlayer(c,t,opts){
    if(drawNewSprite(c,'merfolk',merfolkRects[selChar],P.x,P.y,h,P.dir,t,P.walk,7+Math.sin(t*3)*5))return;
   }
   const dressed=pool?'swim':outfit;
-  if(dressed!=='uniform'&&drawNewSprite(c,'outfits',outfitRects[selChar][dressed==='dress'?0:1],P.x,P.y,h*(opts.duck?.86:1),P.dir,t,P.walk))return;
+  if(dressed!=='uniform'){
+   const rect=outfitRects[selChar][dressed==='dress'?0:1];
+   const rendered=WINTER_DRESSES.includes(dressed)?drawWinterDressed(c,dressed,P.x,y,h,P.dir,t,P.walk,opt):artReady.outfits&&((typeof drawSmoothGait==='function'&&drawSmoothGait(c,art.outfits,rect,P.x,y,h,P.dir,t,P.walk,opt))||drawNewSprite(c,'outfits',rect,P.x,y,h,P.dir,t,P.walk));
+   if(rendered){drawWinterAccessory(c,P.x,y,h*(opts.duck?.84:1),P.dir);return}
+  }
  }
- character(c,P.x,P.y,selChar,s,opts);
+ character(c,P.x,y,selChar,s,opt);
+ if(!opts.sit&&!opts.hat)drawWinterAccessory(c,P.x,y,h*(opts.duck?.84:1),P.dir);
 }
 function schoolPanelArt(c,key,row,w,h=610){
  if(!artReady[key])return false;let im=art[key];c.drawImage(im,0,row*512+1,1024,510,0,0,w,h);return true
@@ -76,7 +86,7 @@ function drawVendingMachine(c,x,y,t){
 }
 function drawSchoolBackground(c,t){
  const m={cafeteria:['day2a',1],library:['day2a',2],clearing:['day2b',0],classroom:['day2b',1],pool:['day2b',2]};
- if(scene==='schoolHall'){if(!artPanel(c,'world',2,widths.schoolHall))drawInterior(c,t,true)}
+ if(scene==='schoolHall'){if(!artPanel(c,'world',2,1800))drawInterior(c,t,true)}
  else if(m[scene]&&!schoolPanelArt(c,m[scene][0],m[scene][1],widths[scene])){
   // Local procedural fallback retains a legible route if an asset fails to decode.
   if(scene==='clearing'){c.fillStyle=grad(c,0,0,0,610,[[0,'#a0d4f1'],[.6,'#94bf91'],[1,'#456f59']]);c.fillRect(0,0,widths[scene],610);for(let i=0;i<12;i++)tree(c,i*145+25,455,1.0);for(let i=0;i<20;i++)flowers(c,i*80,508,3)}
@@ -92,14 +102,14 @@ function drawSchoolBackground(c,t){
  };
  if(scene==='cafeteria'&&traysCleaned<traysTotal){for(let i=0;i<traysTotal-traysCleaned;i++){let x=720+i*78;ellipse(c,x,369,23,5,'#7b647b','#e0c4ba',1.5);ellipse(c,x,366,13,4,'#ffefdf')}}
  for(let i=0;i<(people[scene]||[]).length;i++){let [x,type,name]=people[scene][i];character(c,x,floor,type,type===4?.94:.87,{t:t+i*.7,dir:i%2?-1:1});nameTag(c,x,303,name)}
- if(scene==='schoolHall')drawVendingMachine(c,1000,458,t);
+ if(scene==='schoolHall'){if(artReady.world&&schoolDay>=3){const im=art.world,sy=Math.round(im.height*.5)+2,sh=Math.round(im.height*.25)-4;c.drawImage(im,im.width*.72,sy,im.width*.28,sh,1800,0,1140,610)}drawVendingMachine(c,1000,458,t);}
 
  if(scene==='clearing')for(let i=0;i<12;i++){let x=220+(i*113)%1100,y=225+(i*37)%140+Math.sin(t+i)*10;glow(c,x,y,10,'#fff1c780');star(c,x,y,3,'#fff6c4')}
 }
 function drawSchoolPoints(c,t){
- if(schoolDay!==2)return;
+ if(schoolDay<2)return;
  for(const pt of schoolPoints()){
-  if(scene==='corridor'&&roomDoors.some(d=>d.x===pt.x))continue; // existing dormitory labels are enough
+  if(pt.door||scene==='corridor'&&roomDoors.some(d=>d.x===pt.x))continue; // existing dormitory labels are enough
   const active=Math.abs(P.x-pt.x)<105;
   let y=scene==='bedroom'?195:scene==='corridor'?140:184;
   if(active){glow(c,pt.x,395,80,'#fbe8b638');arrowSign(c,pt.x,y,t,pt.label.toUpperCase())}
@@ -107,14 +117,14 @@ function drawSchoolPoints(c,t){
  }
 }
 function drawStudentMagic(c,t){
- if(schoolDay!==2||t>magicGlowUntil)return;
+ if(schoolDay<2||t>magicGlowUntil)return;
  const x=P.x,y=P.y-95,r=33+magicStats.power*4;
- const color=({'Фей':'#c3ffc0','Вампир':'#ef9bac','Перевёртыш':'#cfb6ff','Волшебница':'#ffe6a4','Русалка':'#9af0ff'})[ability];
+ const color=({'Фей':'#c3ffc0','Вампир':'#ef9bac','Перевёртыш':'#cfb6ff','Волшебница':'#ffe6a4','Русалка':'#9af0ff','Любовь':'#ffb3da','Облака':'#d6f1ff'})[ability];
  glow(c,x,y,r*1.8,color+'55');c.save();c.globalAlpha=.9;
  if(ability==='Фей'){
   for(const d of [-1,1]){c.save();c.translate(x,y);c.scale(d,1);path(c,'#d5e5f477','#f8e6ff',p=>{p.moveTo(0,15);p.bezierCurveTo(8,-80,85,-68,55,-14);p.quadraticCurveTo(96,34,0,15);p.closePath()},2);c.restore()}
  }
  if(ability==='Вампир'){ellipse(c,x,y-65,25,25,color);ellipse(c,x+9,y-73,23,23,'#594267');}
- for(let i=0;i<10;i++){let a=t*2+i*TAU/10,xx=x+Math.cos(a)*r*1.4,yy=y+Math.sin(a)*r*1.6;if(ability==='Русалка')ellipse(c,xx,yy,4+i%3,4+i%3,'#b5f7ff33','#d8ffff',1.4);else star(c,xx,yy,4+(i%3),color,.36,5)}
+ for(let i=0;i<10;i++){let a=t*2+i*TAU/10,xx=x+Math.cos(a)*r*1.4,yy=y+Math.sin(a)*r*1.6;if(ability==='Любовь')heartShape(c,xx,yy,7,color);else if(ability==='Облака')cloudShape(c,xx,yy,9,color);else if(ability==='Русалка')ellipse(c,xx,yy,4+i%3,4+i%3,'#b5f7ff33','#d8ffff',1.4);else star(c,xx,yy,4+(i%3),color,.36,5)}
  c.restore()
 }

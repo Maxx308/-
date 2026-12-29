@@ -33,7 +33,8 @@ const spriteRects={
 };
 function getSprite(type,frame=0){let isPlayer=type<=2,atlas=isPlayer?'players':'npcs',row=isPlayer?type:Math.max(0,type-3);let sprites=spriteRects[atlas][row];if(!sprites)return null;if(!artReady[atlas])return null;return {img:art[atlas],rect:sprites[Math.min(frame,sprites.length-1)],idle:sprites[0]}}
 function drawAtlasCharacter(c,x,y,type,scale,opts){
- let frame=opts.sit?3:opts.walk?[0,1,0,2][Math.floor((opts.t||0)*11)%4]:0;
+ if(!opts.sit&&!opts.hat&&!opts.nervous){const stand=getSprite(type,0);if(stand&&typeof drawSmoothGait==='function'&&drawSmoothGait(c,stand.img,stand.rect,x,y,(type===4?207:199)*scale,opts.dir||1,opts.t||0,opts.walk||0,{...opts,gaitKey:opts.gaitKey||(opts.walk?'npc-'+type:undefined)}))return true}
+ let frame=opts.sit?3:0;
  let sprite=getSprite(type,frame);if(!sprite)return false;
  let r=sprite.rect,img=sprite.img,baseHeight=type===4?207:199,ratio=baseHeight*scale/sprite.idle[3],w=r[2]*ratio,h=r[3]*ratio;
  let t=opts.t||0,bob=opts.noShadow?0:(opts.walk?Math.abs(Math.sin(t*11))*2:Math.sin(t*2.7)*.7);
@@ -202,6 +203,8 @@ function icon(c,key,w=c.canvas.width,h=c.canvas.height){c.clearRect(0,0,w,h);c.s
  else if(key==='vampire'){path(c,'#674575',ink,p=>{p.moveTo(0,-6);p.quadraticCurveTo(-15,-32,-37,-26);p.quadraticCurveTo(-25,-10,-35,7);p.quadraticCurveTo(-15,-1,-10,21);p.quadraticCurveTo(0,30,10,21);p.quadraticCurveTo(15,-1,35,7);p.quadraticCurveTo(25,-10,37,-26);p.quadraticCurveTo(15,-32,0,-6);p.closePath()},2.7);ellipse(c,0,0,13,17,'#9672b2',ink);ellipse(c,-5,-2,3,4,'#ffdc8d');ellipse(c,5,-2,3,4,'#ffdc8d');path(c,'#fff',null,p=>{p.moveTo(-7,7);p.lineTo(-2,7);p.lineTo(-5,14);p.closePath();p.moveTo(2,7);p.lineTo(7,7);p.lineTo(5,14);p.closePath()})}
  else if(key==='paw'){ellipse(c,0,14,20,16,'#9c7bc8',ink);for(let i=0;i<4;i++){let x=-24+i*16;ellipse(c,x,-12-(i===1||i===2?9:0),7,10,'#c9acef',ink)}star(c,29,24,8,'#efc477')}
  else if(key==='mermaid'){path(c,grad(c,-25,-30,29,30,[[0,'#bdeeff'],[1,'#7096d5']]),ink,p=>{p.moveTo(-14,-31);p.quadraticCurveTo(32,-14,10,14);p.quadraticCurveTo(0,25,-24,18);p.quadraticCurveTo(-40,41,-37,8);p.quadraticCurveTo(-16,1,-17,-8);p.quadraticCurveTo(-8,-18,-14,-31);p.closePath()},2.5);for(let i=0;i<5;i++){ellipse(c,8-i*5,-15+i*7,4,2,'#d9fbff')}star(c,24,-19,8,'#fff0c8',.45,5);ellipse(c,-25,-20,4,4,'#b1e6f4',ink)}
+ else if(key==='heart'){heartShape(c,0,1,28,'#ee91bc');star(c,22,-24,8,'#ffe9ae')}
+ else if(key==='cloud'){cloudShape(c,0,1,29,'#c1e9ff');star(c,24,-24,9,'#fff0c4')}
  else if(key==='rabbit'){ellipse(c,-12,-23,8,24,'#fcf6ff',ink);ellipse(c,12,-23,8,24,'#fcf6ff',ink);ellipse(c,-12,-25,3,16,'#e9b5d7');ellipse(c,12,-25,3,16,'#e9b5d7');ellipse(c,0,10,27,23,'#fdf5ff',ink);ellipse(c,-12,6,4,5,ink);ellipse(c,12,6,4,5,ink);ellipse(c,0,15,4,3,'#d69abd');path(c,null,ink,p=>{p.moveTo(-6,20);p.quadraticCurveTo(0,24,6,20)},2)}
  else if(key==='wolf'||key==='dragon'){const dr=key==='dragon', base=dr?'#8ac7b4':'#aeabc5';path(c,base,ink,p=>{p.moveTo(-26,-8);p.lineTo(-27,-36);p.lineTo(-8,-20);p.quadraticCurveTo(0,-23,8,-20);p.lineTo(27,-36);p.lineTo(26,-8);p.quadraticCurveTo(38,23,0,33);p.quadraticCurveTo(-38,23,-26,-8);p.closePath()},2.5);ellipse(c,0,17,17,11,dr?'#c5efd1':'#f6f1f8');ellipse(c,-11,0,5,7,'#55476d');ellipse(c,11,0,5,7,'#55476d');ellipse(c,0,14,5,3,'#55476d');if(dr){star(c,0,-23,8,'#ffcb78');path(c,'#b4d8c9',ink,p=>{p.moveTo(-30,4);p.lineTo(-43,-3);p.lineTo(-38,20);p.lineTo(-29,17);p.closePath();p.moveTo(30,4);p.lineTo(43,-3);p.lineTo(38,20);p.lineTo(29,17);p.closePath()},2)}}
  c.restore()}

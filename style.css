@@ -55,3 +55,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#66518c 0,transparent 46%),rad
 @media(max-height:500px) and (orientation:landscape){.school-tools{padding:3px;margin-bottom:3px}.tool-button{padding:5px 7px;font-size:11px}.school-box{max-height:calc(100dvh - 12px);padding:11px}.school-panel-head{padding-bottom:7px;margin-bottom:6px}.school-panel-head h2{font-size:20px}.school-description{margin:4px 0 8px}.school-grid{grid-template-columns:repeat(4,1fr)}.school-actions-control{max-width:145px}.action-school{padding:6px;min-height:33px;font-size:11px}.stage{height:51vh;min-height:150px}}
 
 .spark-tile.guided:not(:disabled){border-color:#e4b85b;box-shadow:0 3px 0 #d9b560,inset 0 0 16px #fff3c4}
+/* Winter activities */
+.tree-preview{width:min(100%,500px);height:auto;align-self:center;display:block;margin:0 auto 12px;border:1px solid #d5bd8a;border-radius:16px}
+.ornament-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.school-box .wardrobe-card canvas{max-width:100%;height:auto}

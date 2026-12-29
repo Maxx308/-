@@ -4,7 +4,7 @@ $$('[data-character]').forEach(b=>b.onclick=()=>{selChar=+b.dataset.character;ch
 $$('[data-ability]').forEach(b=>b.onclick=()=>{ability=b.dataset.ability;choose('[data-ability]',b);$('#shapeSection').hidden=ability!=='Перевёртыш'});
 $$('[data-shape]').forEach(b=>b.onclick=()=>{shape=b.dataset.shape;choose('[data-shape]',b)});
 // The three hand-painted, scrolling worlds.
-const floor=505, widths={outside:1480,sorting:1500,common:1800,corridor:2100,bedroom:1450,schoolHall:1800,cafeteria:1700,library:1500,clearing:1650,classroom:1500,pool:1600};
+const floor=505, widths={outside:1480,sorting:1500,common:1800,corridor:2920,bedroom:1450,schoolHall:2940,cafeteria:1700,library:1500,clearing:1650,classroom:1500,pool:1600,winterHall:1800,snowyard:1800,playground:1600,park:1800};
 function cloud(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);path(c,'#bab5e429',null,p=>{p.moveTo(-92,11);p.quadraticCurveTo(-52,-3,-35,-16);p.quadraticCurveTo(-27,-27,-7,-13);p.quadraticCurveTo(16,-38,37,-12);p.quadraticCurveTo(66,-23,99,10);p.quadraticCurveTo(43,18,-92,11);p.closePath()});path(c,null,'#f8badc45',p=>{p.moveTo(-72,11);p.quadraticCurveTo(-17,5,55,12)},2);c.restore()}
 function tree(c,x,y,s,shade='#456e78'){
  c.save();c.translate(x,y);c.scale(s,s);
@@ -104,16 +104,16 @@ function drawGame(t){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,world.width
  if(scene==='sorting'){let open=phase==='sortingExit';if(!artPanel(c,'world',1,widths.sorting)){drawInterior(c,t,false);door(c,1310,272,open,t,'ОБЩИЙ ЗАЛ')}else doorwayIndicator(c,1366,238,t,'ОБЩИЙ ЗАЛ',open);character(c,315,floor,5,.88,{t});character(c,385,floor,6,.92,{t:t+2});character(c,950,floor,4,1.06,{t,dir:-1});nameTag(c,950,275,'Учительница');stool(c,750,floor);
  let kiraSeated=['kiraSit','kiraAnnouncement'].includes(phase),pSeated=['selection','result'].includes(phase);
  if(!kiraSeated&&!pSeated)hat(c,750,floor-62,1,t,false);
- character(c,kiraX,floor,3,1,{t,walk:phase==='kiraWalk'||phase==='kiraBack'?1:0,sit:kiraSeated,hat:kiraSeated,nervous:phase==='kiraNervous',talking:phase==='kiraAnnouncement',dir:phase==='kiraBack'?-1:1});
+ character(c,kiraX,floor,3,1,{t,gaitKey:'kira',walk:phase==='kiraWalk'||phase==='kiraBack'?1:0,sit:kiraSeated,hat:kiraSeated,nervous:phase==='kiraNervous',talking:phase==='kiraAnnouncement',dir:phase==='kiraBack'?-1:1});
  if(phase==='kiraNervous'){let n=Math.sin(t*7);rr(c,kiraX+27,306+n*3,40,32,13,'#fff4d9','#c9a1cd',2);c.fillStyle='#9b6cb9';c.font='bold 23px system-ui';c.textAlign='center';c.fillText('!',kiraX+47,329+n*3);star(c,kiraX-38,354,5,'#fff1c1')}
  if(phase==='playerWalk')arrowSign(c,750,280,t,'СЮДА');
  if(kiraSeated||pSeated)floatingMagic(c,750,355,t);
  }
  if(scene==='common'){let open=phase==='commonExit',newArt=artPanel(c,'world',2,widths.common);if(!newArt){drawInterior(c,t,true);door(c,1607,272,open,t,'СПАЛЬНИ');for(let i=0;i<4;i++){let x=160+i*410;character(c,x+50,458,5+i%2,.78,{t:t+i,dir:-1});character(c,x+160,458,i%2?3:2,.77,{t:t+i+1});table(c,x,422,i===3?170:280,t+i)}drawChessTable(c,1215,441,t)}else{doorwayIndicator(c,1664,235,t,'СПАЛЬНИ',open);character(c,570,488,5,.82,{t,dir:1});character(c,880,488,6,.83,{t,dir:-1});character(c,1450,488,5,.83,{t,dir:-1});}character(c,365,floor,4,1.06,{t,dir:-1});nameTag(c,365,275,'Учительница');character(c,1140,floor,3,1,{t,dir:-1});nameTag(c,1140,285,'Кира');if(phase==='meetKira')arrowSign(c,1140,231,t,'КИРА')}
 
- if(scene==='corridor'&&!drawArtCorridor(c,t))drawCorridor(c,t);if(scene==='bedroom'&&!mermaidDorm(c,t)&&!drawArtBedroom(c,t))drawBedroom(c,t);if(['schoolHall','cafeteria','library','clearing','classroom','pool'].includes(scene))drawSchoolBackground(c,t);drawSchoolPoints(c,t);
+ if(scene==='corridor'&&!drawArtCorridor(c,t))drawCorridor(c,t);if(scene==='bedroom'&&!winterBedroom(c,t)&&!mermaidDorm(c,t)&&!drawArtBedroom(c,t))drawBedroom(c,t);if(['schoolHall','cafeteria','library','clearing','classroom','pool'].includes(scene))drawSchoolBackground(c,t);drawWinterScene(c,t);drawSchoolPoints(c,t);
  let pSeated=scene==='sorting'&&['selection','result'].includes(phase);drawSchoolPlayer(c,t,{dir:P.dir,t,walk:P.walk,sit:pSeated,hat:pSeated,talking:phase==='result',duck:keys.duck&&!pSeated,blink:Math.sin(t*1.15+.7)>.995});drawStudentMagic(c,t);
- if(!pSeated){nameTag(c,P.x,P.y-schoolPlayerHeight(),playerName);if(['common','bedroom'].includes(scene))floatingMagic(c,P.x,P.y,t)}
+ if(!pSeated){nameTag(c,P.x,P.y-schoolPlayerHeight()-(winterHat?35:0),playerName);if(['common','bedroom'].includes(scene))floatingMagic(c,P.x,P.y,t)}
  // soft foreground motes
  for(let i=0;i<24;i++){let x=(i*173+Math.sin(t*.45+i)*19)%widths[scene],y=100+(i*137)%360+Math.sin(t*.8+i)*10;c.globalAlpha=.5+.3*Math.sin(t+i);star(c,x,y,2+(i%3)*.7,'#fff1bc');c.globalAlpha=1}
 }
@@ -126,7 +126,7 @@ function mission(txt){$('#mission').textContent=txt;$('#mission').hidden=!txt}
 function setPhase(p){phase=p;phaseStart=performance.now()/1000;P.walk=0;keys.jump=false}
 function showBanner(txt){$('#banner').textContent=txt;$('#banner').classList.add('show');bannerUntil=performance.now()/1000+2.6}
 function toast(txt){$('#toast').textContent=txt;$('#toast').hidden=false;toastUntil=performance.now()/1000+2.4}
-function enterScene(s){if(schoolDay===2&&SCHOOL_SCENES.has(s)){enterSchool(s);return}resetKeys();scene=s;camera=0;P.x=s==='outside'?173:170;lastDoor=-1;P.y=floor;P.vy=0;P.dir=1;P.walk=0;$('#step').textContent=({outside:'1',sorting:'2',common:'3',corridor:'4',bedroom:'5'})[s]+' / 5';$('#placeName').textContent=({outside:'У входа в школу',sorting:'Зал распределения',common:'Общий зал',corridor:'Коридор спален',bedroom:roomInfo[ability].name})[s];$('#profile').hidden=!['common','corridor','bedroom'].includes(s);resize();fx('door');
+function enterScene(s){if(schoolDay>=2&&SCHOOL_SCENES.has(s)){enterSchool(s);return}resetKeys();scene=s;camera=0;P.x=s==='outside'?173:170;lastDoor=-1;P.y=floor;P.vy=0;P.dir=1;P.walk=0;$('#step').textContent=({outside:'1',sorting:'2',common:'3',corridor:'4',bedroom:'5'})[s]+' / 5';$('#placeName').textContent=({outside:'У входа в школу',sorting:'Зал распределения',common:'Общий зал',corridor:'Коридор спален',bedroom:roomInfo[ability].name})[s];$('#profile').hidden=!['common','corridor','bedroom'].includes(s);resize();fx('door');
  if(s==='outside'){setPhase('outsideIntro');mission('Послушай учительницу');dialogue('Учительница','Ребята, проходим в зал!',4,()=>{setPhase('outsideWalk');mission('Иди вправо к дверям школы →');dialogue('Задание','Вход открыт! Дойди до сияющих дверей.', 'star')})}
  else if(s==='sorting'){kiraX=490;setPhase('sortingIntro');mission('Смотри распределение Киры');dialogue('Учительница','Кира, подходи!',4,()=>{setPhase('kiraWalk');dialogue('Кира','Ой, немного страшно…',3)})}
  else if(s==='common'){setPhase('commonWelcome');mission('');profileUpdate();dialogue('Учительница',playerName+', поздравляю с началом обучения! Добро пожаловать в тайную школу магии!',4,()=>{setPhase('meetKira');mission('Найди Киру в Общем зале →');dialogue('Задание','Кира ждёт тебя рядом с шахматным столиком.', 'star')});showBanner('Добро пожаловать!')}
@@ -148,7 +148,7 @@ function update(dt,now){let elapsed=now-phaseStart;
  else if(phase==='kiraAnnouncement'&&elapsed>2.6){setPhase('kiraBack');dialogue('Кира','Ура! Я волшебница!',3)}
  else if(phase==='kiraBack'){kiraX=Math.max(490,kiraX-130*dt);if(kiraX<=490){setPhase('playerCall');mission('Твоя очередь!');dialogue('Учительница',playerName+', теперь твоя очередь!',4,()=>{setPhase('playerWalk');mission('ПОДОЙДИ, НАДЕНЬ И СЯДЬ');dialogue('Задание','Подойди к табурету со шляпой.','star')})}}
  let movable=!schoolModal&&['outsideWalk','playerWalk','sortingExit','commonWelcome','meetKira','commonExit','findRoom','roomFree','roomRested','schoolFree'].includes(phase);
- if(movable){let v=clamp((keys.right?1:0)-(keys.left?1:0)+joyAxis,-1,1);P.walk=Math.abs(v);if(v)P.dir=v;P.x=clamp(P.x+v*(schoolDay===2&&magicForm&&ability==='Перевёртыш'?245+magicStats.energy*5:215)*dt,60,widths[scene]-60);if((keys.jump||joyJump)&&P.y>=floor-.1&&P.vy===0){P.vy=-395;keys.jump=false;joyJump=false;fx()}P.vy+=960*dt;P.y+=P.vy*dt;if(P.y>=floor){P.y=floor;P.vy=0}
+ if(movable){let v=clamp((keys.right?1:0)-(keys.left?1:0)+joyAxis,-1,1);P.walk=Math.abs(v);if(v)P.dir=v;P.x=clamp(P.x+v*(schoolDay>=2&&magicForm&&ability==='Перевёртыш'?245+magicStats.energy*5:ponyActive()?155:150)*dt,60,widths[scene]-60);if((keys.jump||joyJump)&&P.y>=floor-.1&&P.vy===0){P.vy=-395;keys.jump=false;joyJump=false;fx()}P.vy+=960*dt;P.y+=P.vy*dt;if(P.y>=floor){P.y=floor;P.vy=0}
  if(phase==='outsideWalk'&&Math.abs(P.x-(artReady.world?1207:1123))<51&&P.y>floor-36){enterScene('sorting');return}
  if(phase==='playerWalk'&&Math.abs(P.x-750)<37&&P.y>floor-32){startChoice()}
  if(phase==='sortingExit'&&Math.abs(P.x-1366)<50&&P.y>floor-36){enterScene('common');return}
@@ -157,7 +157,7 @@ function update(dt,now){let elapsed=now-phaseStart;
  if(phase==='findRoom'&&P.y>floor-40){let idx=roomDoors.findIndex(d=>Math.abs(P.x-d.x)<50);if(idx<0)lastDoor=-1;else if(idx!==lastDoor){lastDoor=idx;let d=roomDoors[idx];if(d.key===ability){enterScene('bedroom');return}else{fx();toast('🔒 Это чужая спальня!');dialogue('Магическая дверь','Сюда нельзя. Поищи спальню своей стихии.','star')}}}
  if(schoolDay===1&&phase==='roomFree'&&Math.abs(P.x-1050)<95&&P.y>floor-40){setPhase('roomRest');resetKeys();mission('Твоя кровать');dialogue('Твоя история','День был полон волшебства. Пора отдохнуть?', 'star',showMorningPrompt);$('#next').textContent='Спать 🌙';$('#alt').hidden=false;$('#alt').textContent='Ещё погулять';$('#alt').onclick=()=>{setPhase('roomFree');P.x=930;dialogue('Твоя спальня','Можно ещё немного осмотреться.','star')}}
  }else{P.walk=0;P.vy=0;P.y=floor}
- if(schoolDay===2)updateSchoolProximity();
+ if(schoolDay>=2){updateSchoolProximity();updateWinter(dt,now)}
  if(timerActive){let remaining=Math.max(0,deadline-performance.now());$('#timer').textContent=Math.ceil(remaining/1000)+' сек';$('#timerFill').style.width=(remaining/15000*100)+'%';if(remaining===0)finishChoice(Math.random()<.5?'Фея':'Волшебница',true)}
  if(now>bannerUntil)$('#banner').classList.remove('show');if(now>toastUntil)$('#toast').hidden=true;
  let focus=P.x;if(['kiraWalk','kiraNervous','kiraSit','kiraAnnouncement','kiraBack'].includes(phase))focus=kiraX;if(phase==='sortingIntro')focus=545;if(phase==='outsideIntro')focus=440;if(phase==='playerCall')focus=P.x;
@@ -176,9 +176,11 @@ const roomInfo={
  'Перевёртыш':{name:'Спальня перевёртышей',short:'Перевёртыши',people:'перевёртышей',colors:['#e8e4f6','#b7dcee','#e8a9cd','#fbf7fb','#d79bb9','#fff5ac'],symbol:'paw',icon:'paw'},
  'Волшебница':{name:'Спальня волшебниц',short:'Волшебницы',people:'волшебниц',colors:['#e6d7ab','#a8a9bc','#d5aa60','#f9f4e3','#bd9b51','#fff0b0'],symbol:'star',icon:'wand'},
  'Фей':{name:'Спальня феев',short:'Феи',people:'феев',colors:['#477869','#8bb7a0','#8dc183','#d4e4bc','#5b9871','#f5e8a9'],symbol:'leaf',icon:'fairy'},
- 'Русалка':{name:'Спальня русалок под водой',short:'Русалки',people:'русалок',colors:['#265b87','#9ed8e2','#8b8fc9','#e8f7ff','#548cac','#e4ffe9'],symbol:'shell',icon:'mermaid'}
+ 'Русалка':{name:'Спальня русалок под водой',short:'Русалки',people:'русалок',colors:['#265b87','#9ed8e2','#8b8fc9','#e8f7ff','#548cac','#e4ffe9'],symbol:'shell',icon:'mermaid'},
+ 'Любовь':{name:'Розовая спальня любви',short:'Любовь',people:'хранителей любви',colors:['#efb5cd','#ffdfeb','#ce729d','#fff3f9','#cf88ae','#fff1d2'],symbol:'heart',icon:'heart'},
+ 'Облака':{name:'Летающая спальня облаков',short:'Облака',people:'хранителей облаков',colors:['#97c6eb','#e2f5ff','#b0c9ef','#f9fcff','#95aed7','#fff6cf'],symbol:'cloud',icon:'cloud'}
 };
-const roomDoors=[{key:'Вампир',x:280},{key:'Перевёртыш',x:660},{key:'Волшебница',x:1040},{key:'Фей',x:1420},{key:'Русалка',x:1900}];
+const roomDoors=[{key:'Вампир',x:280},{key:'Перевёртыш',x:660},{key:'Волшебница',x:1040},{key:'Фей',x:1420},{key:'Русалка',x:1900},{key:'Любовь',x:2280},{key:'Облака',x:2660}];
 let lastDoor=-1,chessActive=false;
 let joyAxis=0,joyJump=false,joyPointer=null,joyUp=false;
 const joy=$('#joystick'),knob=$('#joyKnob');

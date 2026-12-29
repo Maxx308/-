@@ -29,7 +29,9 @@
 <button class="ability" data-ability="Вампир" aria-pressed="false"><canvas data-icon="vampire" width="90" height="90"></canvas><strong>Вампир</strong><small>Сила лунной ночи</small></button>
 <button class="ability" data-ability="Перевёртыш" aria-pressed="false"><canvas data-icon="paw" width="90" height="90"></canvas><strong>Перевёртыш</strong><small>Секретное превращение</small></button>
 <button class="ability" data-ability="Волшебница" aria-pressed="false"><canvas data-icon="wand" width="90" height="90"></canvas><strong>Волшебница</strong><small>Заклинания и чары</small></button>
-<button class="ability mermaid-ability" data-ability="Русалка" aria-pressed="false"><canvas data-icon="mermaid" width="90" height="90"></canvas><strong>Русалка</strong><small>Магия воды и волшебный хвост</small></button>
+<button class="ability" data-ability="Русалка" aria-pressed="false"><canvas data-icon="mermaid" width="90" height="90"></canvas><strong>Русалка</strong><small>Магия воды и волшебный хвост</small></button>
+<button class="ability" data-ability="Любовь" aria-pressed="false"><canvas data-icon="heart" width="90" height="90"></canvas><strong>Любовь</strong><small>Добрые сердца и розовые чары</small></button>
+<button class="ability" data-ability="Облака" aria-pressed="false"><canvas data-icon="cloud" width="90" height="90"></canvas><strong>Облака</strong><small>Летающая спальня и магия неба</small></button>
 </div>
 <section class="section" id="shapeSection" hidden><h2 class="field-title"><span>✦</span>Твой второй облик</h2><div class="shapes">
 <button class="shape sel" data-shape="Волк" aria-pressed="true"><canvas data-icon="wolf" width="80" height="70"></canvas><strong>Волк</strong></button>
@@ -50,6 +52,7 @@
 </main>
 <div class="chess-cover" id="chessCover" hidden><div class="chess-box" role="dialog" aria-modal="true" aria-labelledby="chessTitle"><header class="chess-header"><div><h2 id="chessTitle">Шахматы с Кирой</h2><small>♕ Победа: +100 галеонов</small></div><button class="chess-close" id="chessQuit">Закончить игру</button></header><div class="chess-content"><div id="chessBoard" class="chess-board" role="group" aria-label="Шахматная доска"></div><aside class="chess-side"><div class="chess-person"><canvas id="chessPlayer" width="100" height="100"></canvas><div><strong id="chessName">Ты</strong><small>Белые · ты</small></div></div><div class="chess-person"><canvas id="chessKira" width="100" height="100"></canvas><div><strong>Кира</strong><small>Чёрные · лёгкий уровень</small></div></div><div id="chessStatus" class="chess-status" aria-live="polite">Твой ход!</div><div class="chess-wallet"><span class="coin" aria-hidden="true">✦</span> <strong id="chessWalletValue">300</strong> галеонов</div><div class="promote" id="promote" hidden aria-label="Превращение пешки"></div><p class="chess-help">Нажми на свою фигуру. Подсветка покажет, куда можно походить.</p><button id="chessFinish" class="next chess-finish" hidden>Продолжить историю →</button></aside></div></div></div>
 <script src="core.js"></script>
+<script src="motion.js"></script>
 <script src="art.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
@@ -57,5 +60,7 @@
 <div class="school-cover" id="schoolCover" hidden><section class="school-box" role="dialog" aria-modal="true" aria-labelledby="schoolTitle"><header class="school-panel-head"><h2 id="schoolTitle">Школа магии</h2><span class="school-wallet"><span class="coin">✦</span> <strong id="schoolWallet">300</strong></span><button id="schoolClose" class="school-close" aria-label="Закрыть">✕</button></header><div id="schoolNotice" class="school-notice" role="status" hidden></div><div id="schoolContent"></div></section></div>
 <script src="school.js"></script>
 <script src="school-art.js"></script>
+<script src="winter.js"></script>
+<script src="winter-art.js"></script>
 <script src="main.js"></script>
 </body></html>

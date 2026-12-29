@@ -30,13 +30,13 @@ let schoolDay=1,schoolModal=false,schoolPanel='',bag=[],ownedOutfits={uniform:tr
 function resetSchool(){
  schoolDay=1;schoolModal=false;schoolPanel='';bag=Array(8).fill(null);ownedOutfits={uniform:true,dress:false,swim:false};outfit='uniform';need='';
  breakfastDone=false;traysTotal=5;traysCleaned=0;trayHeld=false;lessonIndex=0;lessonResults=[];magicStats={power:1,control:1,energy:1};trained=false;
- magicForm=false;magicGlowUntil=0;dayComplete=false;schoolNearby=null;lessonRun=null;schoolMsg='';$('#schoolCover').hidden=true;syncSchoolUI();
+ magicForm=false;magicGlowUntil=0;dayComplete=false;schoolNearby=null;lessonRun=null;schoolMsg='';$('#schoolCover').hidden=true;resetWinter();syncSchoolUI();
 }
 function safeSave(){
  if(!started||!playerName)return;
  const data={version:2,playerName,playerHeight,selChar,ability,shape,hatResult,galleons,chessRewarded,
   schoolDay,scene,phase,x:P.x,bag,ownedOutfits,outfit,need,breakfastDone,traysTotal,traysCleaned,
-  lessonIndex,lessonResults,magicStats,trained,dayComplete};
+  lessonIndex,lessonResults,magicStats,trained,dayComplete,...winterSave()};
  try{if(typeof localStorage!=='undefined'){localStorage.setItem(SAVE_KEY,JSON.stringify(data));saveAvailable=true;$('#continueGame').hidden=false}}catch(e){}
 }
 function readSave(){
@@ -51,29 +51,29 @@ function restoreSchool(){
  ability=s.ability;shape=['Волк','Дракон','Кролик'].includes(s.shape)?s.shape:'Волк';hatResult=['Волшебница','Фея'].includes(s.hatResult)?s.hatResult:'';
  galleons=Math.max(0,Math.floor(s.galleons));chessRewarded=!!s.chessRewarded;
  bag=Array.from({length:8},(_,i)=>schoolOwn(ITEMS,s.bag?.[i])?s.bag[i]:null);
- ownedOutfits={uniform:true,dress:!!s.ownedOutfits?.dress,swim:!!s.ownedOutfits?.swim};outfit=['uniform','dress','swim'].includes(s.outfit)&&ownedOutfits[s.outfit]?s.outfit:'uniform';
+ ownedOutfits={uniform:true};for(const key of Object.keys(ITEMS))if(['clothes','accessory'].includes(ITEMS[key].kind))ownedOutfits[key]=!!s.ownedOutfits?.[key];outfit=ownedOutfits[s.outfit]&&(s.outfit==='uniform'||ITEMS[s.outfit]?.kind==='clothes')?s.outfit:'uniform';restoreWinter(s);
  need=['food','drink'].includes(s.need)?s.need:'';breakfastDone=!!s.breakfastDone;traysTotal=clamp(Number(s.traysTotal)||5,3,5);traysCleaned=clamp(Number(s.traysCleaned)||0,0,traysTotal);
  lessonIndex=clamp(Number(s.lessonIndex)||0,0,LESSONS.length);lessonResults=Array.isArray(s.lessonResults)?s.lessonResults.slice(0,LESSONS.length).map(x=>['done','skipped'].includes(x)?x:null):[];
  for(const k of Object.keys(magicStats))magicStats[k]=clamp(Number(s.magicStats?.[k])||1,1,9);
- trained=!!s.trained;dayComplete=!!s.dayComplete;schoolDay=s.schoolDay===2?2:1;
+ trained=!!s.trained;dayComplete=!!s.dayComplete;schoolDay=clamp(Math.round(Number(s.schoolDay)||1),1,5);
  $('#name').value=playerName;$('#heightRange').value=playerHeight;$('#heightValue').textContent=playerHeight+' см';renderSetup();syncWallet();started=true;
  $('#setup').hidden=true;$('#game').hidden=false;$('#choiceCover').hidden=true;stopChess();window.scrollTo(0,0);initAudio();
- if(schoolDay===2){enterSchool(s.phase==='morning'?'cafeteria':SCHOOL_SCENES.has(s.scene)?s.scene:'cafeteria');P.x=clamp(Number(s.x)||170,60,widths[scene]-60);schoolNearby=null;syncSchoolUI()}
+ if(schoolDay>=2){enterSchool(s.phase==='morning'?'cafeteria':SCHOOL_SCENES.has(s.scene)?s.scene:'cafeteria');P.x=clamp(Number(s.x)||170,60,widths[scene]-60);schoolNearby=null;syncSchoolUI()}
  else{const sc=['outside','sorting','common','corridor','bedroom'].includes(s.scene)?s.scene:'outside';enterScene(sc);
   if(sc==='bedroom'&&s.phase==='roomRested')showMorningPrompt();
  }
  last=performance.now();requestAnimationFrame(frame);toast('Продолжаем твою историю!');safeSave();
 }
 function syncSchoolUI(){
- $('#schoolTools').hidden=!started;$('#day2Tools').hidden=schoolDay!==2;
+ $('#schoolTools').hidden=!started;$('#day2Tools').hidden=schoolDay<2;
  $('#bagCount').textContent=bag.filter(Boolean).length+'/8';
  $('#needBadge').hidden=!need;$('#needBadge').textContent=need==='food'?'🍽️ Хочется есть':'💧 Хочется пить';
  $('#schoolWallet').textContent=String(galleons);
- $('#schoolAction').hidden=!schoolNearby||schoolDay!==2||schoolModal;
+ $('#schoolAction').hidden=!schoolNearby||schoolDay<2||schoolModal;
  if(schoolNearby)$('#schoolAction').textContent=schoolNearby.label+' · E';
- $('#magicButton').hidden=schoolDay!==2||!['clearing','pool','bedroom'].includes(scene);
+ $('#magicButton').hidden=schoolDay<2||!['clearing','pool','bedroom'].includes(scene);
  $('#magicButton').textContent=magicForm?'Вернуть облик ✨':'Магия ✨';
- if(schoolDay===2)$('#step').textContent='День 2';
+ if(schoolDay>=2)$('#step').textContent='День '+schoolDay;
 }
 function schoolElement(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
 function schoolButton(label,action,cls='school-btn',disabled=false){
@@ -100,8 +100,8 @@ function buyItem(key,price=ITEMS[key]?.price,rerender=null){
  if(!schoolOwn(ITEMS,key)||!Number.isFinite(price)||price<0)return false;
  if(galleons<price){schoolNotice('Не хватает галеонов. Можно заработать, убирая подносы.');return false}
  if(emptySlot()<0){schoolNotice('Рюкзак полон! Освободи одну из восьми ячеек.');return false}
- if(ITEMS[key].kind==='clothes'&&ownedOutfits[key]){schoolNotice('Этот наряд уже у тебя.');return false}
- galleons-=price;addItem(key);if(ITEMS[key].kind==='clothes')ownedOutfits[key]=true;
+ if(['clothes','accessory'].includes(ITEMS[key].kind)&&ownedOutfits[key]){schoolNotice('Этот наряд уже у тебя.');return false}
+ galleons-=price;addItem(key);if(['clothes','accessory'].includes(ITEMS[key].kind))ownedOutfits[key]=true;
  schoolChanged();if(rerender)rerender();schoolNotice(ITEMS[key].name+' теперь в рюкзаке! −'+price+' галеонов.');return true
 }
 function itemCard(parent,key,action,actionLabel,disabled=false){
@@ -118,14 +118,15 @@ function openBag(){
   const div=schoolElement('div','bag-slot'+(key?' filled':''));
   if(!key){div.append(schoolElement('span','slot-empty','✧'),schoolElement('small','','Ячейка '+(i+1)))}
   else{const item=ITEMS[key];div.append(schoolElement('span','item-icon',item.icon),schoolElement('strong','',item.name));
-   const label=item.kind==='food'?'Съесть':item.kind==='drink'?'Выпить':item.kind==='clothes'?'Надеть':'Читать';
+   const label=item.kind==='food'?'Съесть':item.kind==='drink'?'Выпить':['clothes','accessory'].includes(item.kind)?'Надеть':'Читать';
    div.append(schoolButton(label,()=>useBag(i),'school-btn compact'));
-   div.append(schoolButton(item.kind==='clothes'?'В гардероб':'Убрать',()=>{bag[i]=null;schoolChanged();openBag();schoolNotice(item.kind==='clothes'?'Наряд сохранён в гардеробе.':'Ячейка свободна.');},'school-btn subtle compact'));
+   div.append(schoolButton(['clothes','accessory'].includes(item.kind)?'В гардероб':'Убрать',()=>{bag[i]=null;schoolChanged();openBag();schoolNotice(['clothes','accessory'].includes(item.kind)?'Наряд сохранён в гардеробе.':'Ячейка свободна.');},'school-btn subtle compact'));
   }grid.append(div);
  });
 }
 function useBag(i){
  const key=bag[i],item=ITEMS[key];if(!item)return;
+ if(item.kind==='accessory'){winterHat=key;schoolChanged();openBag();schoolNotice('Новая шляпа надета!');return}
  if(item.kind==='clothes'){outfit=key;magicForm=false;schoolChanged();openBag();schoolNotice('Ты переоделся в новый наряд!');return}
  if(item.kind==='book'){openBook(i);return}
  bag[i]=null;if(need===item.kind)need='';schoolChanged();openBag();schoolNotice(item.kind==='food'?'Вкусно! Ты перекусил(а).':'Освежает! Ты попил(а).');
@@ -134,7 +135,7 @@ function openWardrobe(){
  if(!openSchoolPanel('Гардероб','wardrobe'))return;
  const root=schoolContent();schoolText(root,'Выбирай одежду для прогулок, праздников и бассейна. Купленные наряды остаются у тебя.');
  const grid=schoolGrid(root);
- for(const key of ['uniform','dress','swim']){
+ for(const key of ['uniform','dress','swim',...WINTER_DRESSES]){
   const card=schoolElement('article','item-card wardrobe-card'),label=key==='uniform'?'Школьная форма':ITEMS[key].name;
   const cv=document.createElement('canvas');cv.width=180;cv.height=245;cv.setAttribute('aria-label',label);card.append(cv);drawWardrobePreview(cv.getContext('2d'),key);
   card.append(schoolElement('strong','item-name',label));
@@ -142,12 +143,13 @@ function openWardrobe(){
   else{card.append(schoolElement('small','item-cost','✦ '+ITEMS[key].price+' галеонов'));card.append(schoolButton('Купить',()=>buyItem(key,ITEMS[key].price,openWardrobe)))}
   grid.append(card);
  }
+ appendHatWardrobe(root);
 }
 function openBreakfast(){
  if(!openSchoolPanel('Столовая · буфет','breakfast'))return;
  const root=schoolContent();schoolText(root,'Не трать все монеты на завтрак! Впереди ещё много интересного.','school-warning');
  const grid=schoolGrid(root);
- for(const key of ['cake','fries','waffle','tea'])itemCard(grid,key,()=>buyItem(key,ITEMS[key].price,openBreakfast),'Купить');
+ for(const key of ['cake','fries','waffle','tea','chips'])itemCard(grid,key,()=>buyItem(key,ITEMS[key].price,openBreakfast),'Купить');
  schoolText(root,'Покупки попадают в рюкзак. Еду и напитки можно использовать когда захочешь.');
  const row=schoolRow(root);row.append(schoolButton('Открыть рюкзак',openBag,'school-btn secondary-school'));
  row.append(schoolButton(breakfastDone?'Убирать подносы →':'Закончить завтрак →',()=>{
@@ -211,7 +213,7 @@ function openSchoolMap(){
  const root=schoolContent();schoolText(root,'Выбери место. В каждой локации можно ходить и взаимодействовать с учениками.');
  const grid=schoolGrid(root);
  for(const [loc,name] of Object.entries(SCHOOL_NAMES)){
-  if(loc==='corridor'||loc==='bedroom')continue;
+  if(loc==='corridor'||loc==='bedroom'||!winterAvailable(loc))continue;
   const card=schoolElement('article','item-card');
   card.append(schoolElement('span','item-icon',SCHOOL_ICONS[loc]),schoolElement('strong','item-name',name));
   card.append(schoolButton(scene===loc?'Ты здесь':'Пойти',()=>{closeSchoolPanel(true);enterSchool(loc)},'school-btn',scene===loc));grid.append(card)
@@ -219,8 +221,8 @@ function openSchoolMap(){
  const card=schoolElement('article','item-card');card.append(schoolElement('span','item-icon','🛏️'),schoolElement('strong','item-name','Спальни'));
  card.append(schoolButton(scene==='corridor'?'Ты здесь':'Пойти',()=>{closeSchoolPanel(true);enterSchool('corridor')},'school-btn',scene==='corridor'));grid.append(card);
 }
-function schoolPoints(){
- if(schoolDay!==2)return [];
+function baseSchoolPoints(){
+ if(schoolDay<2)return [];
  if(scene==='schoolHall')return [{x:300,label:'Столовая',action:()=>enterSchool('cafeteria')},{x:650,label:'Библиотека',action:()=>enterSchool('library')},{x:1000,label:'Автомат',action:openVending},{x:1370,label:'Поляна',action:()=>enterSchool('clearing')},{x:1690,label:'Учебный класс',action:()=>enterSchool('classroom')}];
  if(scene==='cafeteria')return [{x:340,label:'Буфет',action:openBreakfast},{x:940,label:'Подносы',action:openTrays},{x:1540,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
  if(scene==='library')return [{x:1300,label:'Читать книги',action:openLibrary},{x:170,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
@@ -228,18 +230,18 @@ function schoolPoints(){
  if(scene==='classroom')return [{x:680,label:'Начать урок',action:()=>openLessonAtLocation('classroom')},{x:1360,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
  if(scene==='pool')return [{x:700,label:'Занятие в бассейне',action:()=>openLessonAtLocation('pool')},{x:1450,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
  if(scene==='bedroom')return [{x:ability==='Русалка'?530:180,label:'Гардероб',action:openWardrobe},{x:1320,label:'Выйти',action:()=>enterSchool('corridor')}];
- if(scene==='corridor')return [...roomDoors.map(d=>({x:d.x,label:roomInfo[d.key].short,action:()=>{if(d.key===ability)enterSchool('bedroom');else toast('🔒 Это чужая спальня!')}})),{x:2020,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
+ if(scene==='corridor')return [...roomDoors.map(d=>({x:d.x,label:roomInfo[d.key].short,action:()=>{if(d.key===ability)enterSchool('bedroom');else toast('🔒 Это чужая спальня!')}})),{x:2840,label:'Общий зал',action:()=>enterSchool('schoolHall')}];
  return [];
 }
 function updateSchoolProximity(){
- if(schoolDay!==2){if(schoolNearby){schoolNearby=null;syncSchoolUI()}return}
- const p=schoolPoints().find(x=>Math.abs(x.x-P.x)<105&&P.y>floor-65)||null;
+ if(schoolDay<2){if(schoolNearby){schoolNearby=null;syncSchoolUI()}return}
+ const p=schoolPoints().filter(x=>Math.abs(x.x-P.x)<105&&P.y>floor-65).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0]||null;
  if(p?.label!==schoolNearby?.label){schoolNearby=p;syncSchoolUI()}
 }
 function activateSchoolPoint(){if(!schoolNearby||schoolModal||chessActive||timerActive)return;resetKeys();fx();schoolNearby.action()}
 function enterSchool(loc){
- if(!SCHOOL_SCENES.has(loc))return;
- closeSchoolPanel(true);resetKeys();schoolDay=2;schoolNearby=null;magicForm=false;camera=0;P.x=170;P.y=floor;P.vy=0;P.walk=0;P.dir=1;lastDoor=-1;scene=loc;
+ if(!SCHOOL_SCENES.has(loc)||!winterAvailable(loc))return;
+ closeSchoolPanel(true);resetKeys();schoolDay=Math.max(schoolDay,2);widths.schoolHall=schoolDay>=3?2940:1800;leaveWinterRide();schoolNearby=null;magicForm=false;camera=0;P.x=170;P.y=floor;P.vy=0;P.walk=0;P.dir=1;lastDoor=-1;scene=loc;
  $('#placeName').textContent=loc==='bedroom'?roomInfo[ability].name:SCHOOL_NAMES[loc];$('#profile').hidden=true;
  setPhase('schoolFree');
  const words={
@@ -253,7 +255,7 @@ function enterSchool(loc){
  bedroom:'Твоя спальня. У гардероба можно выбрать другой наряд.'
  };
  mission(loc==='cafeteria'&&!breakfastDone?'Подойди к буфету →':loc==='corridor'?'Найди свою спальню или иди в общий зал':'Исследуй школу · '+(LESSONS[lessonIndex]?.title||'Свободное время'));
- dialogue(loc==='cafeteria'?'Кира':'Учительница',words[loc],loc==='cafeteria'?3:4);resize();syncSchoolUI();updateSchoolProximity();safeSave();fx('door');
+ dialogue(loc==='cafeteria'?'Кира':'Учительница',words[loc]||winterWords(loc),loc==='cafeteria'?3:4);resize();syncSchoolUI();updateSchoolProximity();safeSave();fx('door');winterArrival(loc);
 }
 function showMorningPrompt(){
  setPhase('roomRested');mission('Первый день завершён!');dialogue('Твоя история','Спокойной ночи, '+playerName+'! Завтра ждут новые приключения.','star',wakeSchoolDay);
@@ -264,10 +266,10 @@ function wakeSchoolDay(){
  showBanner('ДЕНЬ 2 · ДОБРОЕ УТРО!');syncSchoolUI();safeSave();
 }
 function schoolMagic(){
- if(schoolDay!==2||schoolModal||!['clearing','pool','bedroom'].includes(scene))return;
+ if(schoolDay<2||schoolModal||!['clearing','pool','bedroom'].includes(scene))return;
  if(ability==='Перевёртыш'||ability==='Русалка')magicForm=!magicForm;
  magicGlowUntil=performance.now()/1000+3+magicStats.energy*.3;fx('announce');
- const msgs={'Фей':'Вокруг тебя вспыхнула пыльца фей!','Вампир':'Лунная магия наполнила тебя силой!','Волшебница':'Сияющее заклинание получилось!','Перевёртыш':magicForm?'Ты превратился в '+shape.toLowerCase()+'!':'Ты снова в школьном облике!','Русалка':magicForm?'У тебя появился волшебный хвост!':'Ты снова в школьном облике!'};
+ const msgs={'Фей':'Вокруг тебя вспыхнула пыльца фей!','Вампир':'Лунная магия наполнила тебя силой!','Волшебница':'Сияющее заклинание получилось!','Перевёртыш':magicForm?'Ты превратился в '+shape.toLowerCase()+'!':'Ты снова в школьном облике!','Русалка':magicForm?'У тебя появился волшебный хвост!':'Ты снова в школьном облике!','Любовь':'Тёплые сердца наполнили школу добротой!','Облака':'Вокруг тебя закружились мягкие облака!'};
  toast(msgs[ability]);syncSchoolUI();
 }
 function openTraining(){
@@ -278,8 +280,9 @@ function openTraining(){
  const grid=schoolGrid(root,'spark-grid');for(let i=0;i<5;i++){const b=schoolButton(i%2===0?'✦':'✧',()=>{if(b.disabled)return;b.disabled=true;if(i%2!==0){schoolNotice('Это обычная искра. Ищи золотые звёзды!');return}hit++;progress.textContent='Искры: '+hit+' / 3';if(hit===3&&!trained){trained=true;magicStats.control=Math.min(9,magicStats.control+1);schoolChanged();openTraining();schoolNotice('Тренировка пройдена: +1 к контролю!');fx('announce')}},'spark-tile');grid.append(b)}
 }
 function openSchedule(){
- if(!openSchoolPanel('Расписание · день 2','schedule'))return;
+ if(!openSchoolPanel('Расписание · день '+schoolDay,'schedule'))return;
  const root=schoolContent();
+ if(schoolDay>=3)appendWinterSchedule(root);
  if(!breakfastDone){schoolText(root,'Сначала завтрак. После него начнутся уроки.');root.append(schoolButton('В столовую',()=>{closeSchoolPanel(true);enterSchool('cafeteria')},'school-btn primary-school'));return}
  const list=schoolElement('div','lesson-list');root.append(list);
  LESSONS.forEach((l,i)=>{const entry=schoolElement('div','lesson-row'+(i===lessonIndex?' active':''));
@@ -289,7 +292,7 @@ function openSchedule(){
     actions.append(schoolButton(i===3?'На перемену':'Посетить',()=>goToLesson(i),'school-btn compact'),schoolButton(i===3?'Закончить':'Прогулять',()=>skipLesson(i),'school-btn secondary-school compact'));entry.append(actions);
   }else entry.append(schoolElement('span','lesson-status','Позже'));list.append(entry)
  });
- if(lessonIndex>=LESSONS.length){schoolText(root,'Все занятия закончились. Можно свободно гулять по школе!','school-success');root.append(schoolButton('Завершить второй день 🌙',finishSchoolDay,'school-btn primary-school wide'))}
+ if(lessonIndex>=LESSONS.length){schoolText(root,'Все занятия закончились. Можно свободно гулять по школе!','school-success');root.append(schoolButton(schoolDay===2?'Завершить второй день 🌙':'Отдохнуть в спальне 🌙',finishSchoolDay,'school-btn primary-school wide'))}
  else schoolText(root,'Пропуск занятия разрешён. Можно продолжить учиться на следующем уроке.');
 }
 function goToLesson(i){
@@ -368,12 +371,12 @@ function completeLesson(i,attended){
 }
 function finishSchoolDay(){
  if(lessonIndex<LESSONS.length)return;
- dayComplete=true;closeSchoolPanel(true);enterSchool('bedroom');mission('Второй день завершён!');dialogue('Твоя история','Ты справился с новым школьным днём! Теперь можно отдыхать, менять наряды и свободно исследовать школу.','star');showBanner('ВТОРОЙ ДЕНЬ ЗАВЕРШЁН!');safeSave();
+ dayComplete=true;closeSchoolPanel(true);enterSchool('bedroom');mission('День '+schoolDay+' завершён!');winterBedtime();safeSave();
 }
 function setupSchool(){
  resetSchool();saveAvailable=!!readSave();$('#continueGame').hidden=!saveAvailable;$('#continueGame').onclick=restoreSchool;
  $('#schoolClose').onclick=()=>closeSchoolPanel();$('#bagButton').onclick=openBag;$('#mapButton').onclick=openSchoolMap;
  $('#wardrobeButton').onclick=openWardrobe;$('#scheduleButton').onclick=openSchedule;$('#magicButton').onclick=schoolMagic;$('#schoolAction').onclick=activateSchoolPoint;
- window.addEventListener('keydown',e=>{if(e.code==='Escape'&&schoolModal){closeSchoolPanel();return}if(e.code==='KeyE'&&started&&schoolDay===2&&!schoolModal&&!chessActive&&!timerActive){e.preventDefault();activateSchoolPoint()}});
+ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&schoolModal){closeSchoolPanel();return}if(e.code==='KeyE'&&started&&schoolDay>=2&&!schoolModal&&!chessActive&&!timerActive){e.preventDefault();activateSchoolPoint()}});
  window.addEventListener('pagehide',safeSave);
 }
